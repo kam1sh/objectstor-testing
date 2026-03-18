@@ -1,0 +1,98 @@
+name: seaweed
+
+services:
+  # postgres:
+  #   image: postgres:18-alpine
+  #   restart: unless-stopped
+  #   environment:
+  #     POSTGRES_PASSWORD: postgres
+  #   volumes:
+  #     - postgres-data:/data
+
+  mariadb:
+    image: mariadb:12
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: mariadb
+      MARIADB_USER: seaweedfs
+      MARIADB_PASSWORD: seaweedfs
+      MARIADB_DATABASE: seaweedfs
+    volumes:
+      - mariadb-data:/var/lib/mysql
+
+  seaweed-1:
+    image: ${WEED_IMAGE}
+    restart: unless-stopped
+    container_name: seaweed-1
+    command: >-
+      server -s3
+      -dir=/data
+      -ip.bind=0.0.0.0
+      -metricsPort=9090
+      -volume.max=0
+      -master.volumeSizeLimitMB=256
+      -master.defaultReplication=100
+      -master.peers=seaweed-2:9333,seaweed-3:9333
+      -dataCenter dc1
+    volumes:
+      - seaweed1-data:/data
+      - ./filer.toml:/etc/seaweedfs/filer.toml
+    ports:
+      - 127.0.0.1:8334:8333
+    depends_on:
+      - mariadb
+
+  seaweed-2:
+    image: ${WEED_IMAGE}
+    restart: unless-stopped
+    container_name: seaweed-2
+    command: >-
+      server -s3
+      -dir=/data
+      -ip.bind=0.0.0.0
+      -metricsPort=9090
+      -volume.max=0
+      -master.volumeSizeLimitMB=256
+      -master.defaultReplication=100
+      -master.peers=seaweed-1:9333,seaweed-3:9333
+      -dataCenter dc2
+    volumes:
+      - seaweed2-data:/data
+      - ./filer.toml:/etc/seaweedfs/filer.toml
+    ports:
+      - 127.0.0.1:8335:8333
+    depends_on:
+      - mariadb
+
+  seaweed-3:
+    image: ${WEED_IMAGE}
+    restart: unless-stopped
+    container_name: seaweed-3
+    command: >-
+      server -s3
+      -dir=/data
+      -ip.bind=0.0.0.0
+      -metricsPort=9090
+      -volume.max=0
+      -master.volumeSizeLimitMB=256
+      -master.defaultReplication=100
+      -master.peers=seaweed-1:9333,seaweed-2:9333
+      -dataCenter dc3
+    volumes:
+      - seaweed3-data:/data
+      - ./filer.toml:/etc/seaweedfs/filer.toml
+    ports:
+      - 127.0.0.1:8336:8333
+    depends_on:
+      - mariadb
+
+volumes:
+  seaweed1-data:
+  seaweed2-data:
+  seaweed3-data:
+  mariadb-data:
+
+networks:
+  default:
+    name: objstor
+    external: true

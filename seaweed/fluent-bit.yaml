@@ -1,0 +1,51 @@
+service:
+  flush: 1
+  log_level: warn
+
+pipeline:
+  inputs:
+    - name: node_exporter_metrics
+      tag: node_metrics
+      scrape_interval: 10s
+      metrics: "cpu,meminfo,diskstats,filesystem,uname,time,loadavg,vmstat,netdev"
+
+    - name: prometheus_scrape
+      tag: containers
+      host: cadvisor
+      port: 8080
+      scrape_interval: 10s
+
+    - name: prometheus_scrape
+      tag: seaweed-1
+      host: seaweed-1
+      port: 9090
+      scrape_interval: 10s
+      processors:
+        metrics:
+          - name: labels
+            upsert: container seaweed-1
+    - name: prometheus_scrape
+      tag: seaweed-2
+      host: seaweed-2
+      port: 9090
+      scrape_interval: 10s
+      processors:
+        metrics:
+          - name: labels
+            upsert: container seaweed-2
+    - name: prometheus_scrape
+      tag: seaweed-3
+      host: seaweed-3
+      port: 9090
+      scrape_interval: 10s
+      processors:
+        metrics:
+          - name: labels
+            upsert: container seaweed-3
+
+  outputs:
+    - name: opentelemetry
+      match: '*'
+      host: o11y.localhost
+      port: 443
+      tls: on

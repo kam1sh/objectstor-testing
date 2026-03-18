@@ -1,0 +1,40 @@
+services:
+  garaged-1:
+    container_name: garaged-1
+    hostname: garaged-1
+    image: ${GARAGE_IMAGE}
+    volumes:
+      - ./garaged-1.toml:/etc/garage.toml:ro
+      - garaged1-data:/storage
+    ports:
+      - "127.0.0.1:3901:3900"
+
+  garaged-2:
+    container_name: garaged-2
+    hostname: garaged-2
+    image: ${GARAGE_IMAGE}
+    volumes:
+      - ./garaged-2.toml:/etc/garage.toml:ro
+      - garaged2-data:/storage
+    ports:
+      - "127.0.0.1:3902:3900"
+
+  garaged-3:
+    container_name: garaged-3
+    hostname: garaged-3
+    image: ${GARAGE_IMAGE}
+    volumes:
+      - ./garaged-3.toml:/etc/garage.toml:ro
+      - garaged3-data:/storage
+    ports:
+      - "127.0.0.1:3903:3900"
+
+volumes:
+  garaged1-data:
+  garaged2-data:
+  garaged3-data:
+
+networks:
+  default:
+    name: objstor
+    external: true

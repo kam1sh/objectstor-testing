@@ -1,0 +1,43 @@
+[leveldb2]
+enabled = false
+
+[postgres2]
+enabled = false
+hostname = "postgres"
+username = "postgres"
+password = "postgres"
+database = "postgres"
+pgbouncer_compatible = false
+createTable = """
+  CREATE TABLE IF NOT EXISTS "%s" (
+    dirhash   BIGINT,
+    name      VARCHAR(65535),
+    directory VARCHAR(65535),
+    meta      bytea,
+    PRIMARY KEY (dirhash, name)
+  );
+"""
+
+[mysql2]
+enabled = true
+createTable = """
+  CREATE TABLE IF NOT EXISTS `%s` (
+    `dirhash`   BIGINT NOT NULL,
+    `name`      VARCHAR(766) NOT NULL,
+    `directory` TEXT NOT NULL,
+    `meta`      LONGBLOB,
+    PRIMARY KEY (`dirhash`, `name`)
+  ) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+"""
+hostname = "mariadb"
+port = 3306
+username = "seaweedfs"
+password = "seaweedfs"
+database = "seaweedfs"              # create or use an existing database
+connection_max_idle = 10
+connection_max_open = 50
+connection_max_lifetime_seconds = 300
+interpolateParams = false
+# if insert/upsert failing, you can disable upsert or update query syntax to match your RDBMS syntax:
+enableUpsert = true
+upsertQuery = """INSERT INTO %s (dirhash, name, directory, meta) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE meta=VALUE(meta)"""

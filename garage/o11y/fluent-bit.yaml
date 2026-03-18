@@ -1,0 +1,54 @@
+service:
+  flush: 1
+  log_level: warn
+
+pipeline:
+  inputs:
+    - name: node_exporter_metrics
+      tag: node_metrics
+      scrape_interval: 10s
+      metrics: "cpu,meminfo,diskstats,filesystem,uname,time,loadavg,vmstat,netdev"
+
+    - name: prometheus_scrape
+      tag: containers
+      host: cadvisor
+      port: 8080
+      scrape_interval: 10s
+
+    - name: prometheus_scrape
+      tag: garaged-1
+      host: garaged-1
+      port: 3903
+      scrape_interval: 10s
+      bearer_token: SdKVEwAGI9o/WuAcECG/nr8gwa4LGaod
+      processors:
+        metrics:
+          - name: labels
+            upsert: container garaged-1
+    - name: prometheus_scrape
+      tag: garaged-2
+      host: garaged-2
+      port: 3903
+      scrape_interval: 10s
+      bearer_token: SdKVEwAGI9o/WuAcECG/nr8gwa4LGaod
+      processors:
+        metrics:
+          - name: labels
+            upsert: container garaged-2
+    - name: prometheus_scrape
+      tag: garaged-3
+      host: garaged-3
+      port: 3903
+      scrape_interval: 10s
+      bearer_token: SdKVEwAGI9o/WuAcECG/nr8gwa4LGaod
+      processors:
+        metrics:
+          - name: labels
+            upsert: container garaged-3
+
+  outputs:
+    - name: opentelemetry
+      match: '*'
+      host: o11y.localhost
+      port: 443
+      tls: on
